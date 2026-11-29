@@ -266,21 +266,23 @@ buildpot()
       \( -iname "*.yaml" \) -type f -print0 | \
       xargs -0r xgettext ${OMV_XGETTEXT_ARGS} -
 
-    # Extract strings from PHP files in usr/share/php if it exists
+    # Extract strings from PHP files. Force the PHP parser because xgettext
+    # does not recognize the .inc extension and would otherwise fall back to
+    # the C parser, which does not understand PHP string concatenation
+    # ("foo " . "bar") and only extracts the first part of multi-line strings.
     if [ -d "./usr/share/php" ]; then
       find ./usr/share/php/ \
         \( -iname "*.php" -o -iname "*.inc" \) -type f -print0 | \
-        xargs -0r xgettext ${OMV_XGETTEXT_ARGS} -
+        xargs -0r xgettext ${OMV_XGETTEXT_ARGS} --language=PHP -
     fi
 
-    # Extract strings from PHP files in usr/share/openmediavault
     find ./usr/share/openmediavault/ \
       \( -iname "*.php" -o -iname "*.inc" \) -type f -print0 | \
-      xargs -0r xgettext ${OMV_XGETTEXT_ARGS} -
+      xargs -0r xgettext ${OMV_XGETTEXT_ARGS} --language=PHP -
 
-    # Remove '#, c-format' comments, otherwise manuall upload of translation
-    # files confuses Transifex.
-    sed --in-place '/^#, c-format/d' "${OMV_POT_DIR}/${plugin}.pot"
+    # Remove '#, c-format' and '#, php-format' comments, otherwise manual
+    # upload of translation files confuses Transifex.
+    sed --in-place -E '/^#, (c|php)-format$/d' "${OMV_POT_DIR}/${plugin}.pot"
 }
 
 pushpot()
