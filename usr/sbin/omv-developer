@@ -407,8 +407,9 @@ fixperms()
         fi
         if [ -d "${packagepath}${d}" ]; then
             # Only regular files get +x; keeps subdir perms at 0755 from above
+            # *.json stay 0644
             echo "Fixing ${d} ..."
-            find "${packagepath}${d}" -maxdepth 1 -type f -print0 | xargs -0 -r chmod 0755
+            find "${packagepath}${d}" -maxdepth 1 -type f ! -name '*.json' -print0 | xargs -0 -r chmod 0755
         fi
     done
 
